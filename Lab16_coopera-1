@@ -1,9 +1,9 @@
 """ Plot Ohio Unemployment Data
 
-Description - Program reads the OHRU.csv file, which containes Ohio's 
-        unemployment rate since 1976.  This data will be parsed adn create a
-        time-series line plot using matplotlib.  The data is from teh 
-        FRED Ecoonomic Data site( https://fred.stlouisfed.org)
+Description - Program reads the OHRU.csv file, which contains Ohio's 
+        unemployment rate since 1976.  This data will be parsed and create a
+        time-series line plot using matplotlib.  The data is from the 
+        FRED Economic Data site( https://fred.stlouisfed.org)
 
 Author:  Ann Cooper
 
@@ -12,3 +12,48 @@ Starter Code:  None
 Date: 12/4/2026
 """
 
+import matplotlib.pyplot as plt
+import csv
+from datetime import datetime
+from pathlib import Path
+
+path = Path("Emp_data/OHUR.csv")
+lines = path.read_text(encoding='utf-8').splitlines()
+
+reader = csv.reader(lines)
+header_row = next(reader)
+
+for index, column_header in enumerate(header_row):
+   print(index, column_header) 
+
+e_dates, erates = [], []
+for row in reader:
+    e_date = None
+    try:
+        e_date = datetime.strptime(row[0], '%Y-%m-%d')
+        erate = float(row[1])
+    except ValueError:
+        if e_date == None:
+            print("Data missing")
+        else:
+            print(f"Missing data for {row[0]}")
+    else:        
+        e_dates.append(e_date)
+        erates.append(erate)
+
+#print(erates)
+#print(e_dates)#
+
+# Plot the unemployment rates
+plt.style.use('seaborn-v0_8')
+fig, ax = plt.subplots()
+ax.plot(e_dates, erates, color='purple')
+
+# Format Plot
+ax.set_title("Ohio Unemployment (by Month): 1976-2022", fontsize = 20)
+ax.set_xlabel('Date',fontsize = 12)
+ax.set_ylabel('Unemp Rate', fontsize = 12)
+ax.tick_params(labelsize=16)
+
+plt.savefig("ohio_unemployment.png")
+plt.show()
